@@ -517,7 +517,7 @@ footer {
       <!-- PROJET 1 -->
       <article class="project-card reveal">
         <div>
-          <div class="status-tag" data-i18n="p1-tag">Modélisation prévisionnelle · 2025</div>
+          <div class="status-tag" data-i18n="p1-tag">Modélisation prévisionnelle · 2026</div>
           <h2 class="project-title" data-i18n="proj1-title">Modèle d'analyse financière (3 scénarios)</h2>
           <p class="project-desc" data-i18n="proj1-text">
             Modèle Excel de projection financière sur 5 ans pour une entreprise B2B, intégrant trois scénarios (Base, Optimiste, Pessimiste). Projections du chiffre d'affaires et des charges par hypothèses de volumes, prix et marges opérationnelles, du CA jusqu'à l'EBIT, au NOPAT et au Free Cash Flow, avec tableau de bord de synthèse.
@@ -659,4 +659,106 @@ const T = {
   },
   en: {
     'nav-home': 'Home',
-    'nav
+    'nav-projects': 'Projects',
+    'nav-contact': 'Contact',
+    'page-eyebrow': 'Finance &amp; Modeling',
+    'page-title': 'My projects.',
+    'page-sub': 'Financial models built from scratch in Excel using public filings and operational assumptions.',
+    'group-published': 'Published Models',
+    'group-upcoming': 'In Progress',
+    'p1-tag': 'Financial Forecasting · 2026',
+    'proj1-title': 'Financial Analysis Model (3 Scenarios)',
+    'proj1-text': '5-year financial projection model for a B2B company built in Excel, featuring three scenarios (Base, Optimistic, Pessimistic). Revenue and cost projections driven by volume, price, and margin assumptions down to EBIT, NOPAT, and Free Cash Flow, complete with a KPI summary dashboard.',
+    'm1-l1': 'Forecast Horizon',
+    'm1-v1': '5 Years',
+    'm1-s1': 'P&amp;L and FCF Projections',
+    'm1-l2': 'Modeled Cases',
+    'p2-tag': 'Corporate Valuation · 2026',
+    'proj2-title': 'DCF Valuation — LVMH',
+    'proj2-text': 'Fundamental DCF valuation of LVMH (Euronext Paris: MC) based on 2023–2025 consolidated filings, featuring dynamic 5-year projections (2026E–2030E) across 3 scenarios with working capital, CapEx, and IFRS 16 adjustments. Includes CAPM-based WACC (8.29%), geography-weighted terminal growth (2.34%), EV-to-Equity bridge, and Excel Data Table sensitivity analysis.',
+    'ptag-wacc': 'WACC (8.29%)',
+    'm2-l1': 'Implied EV',
+    'm2-v1': '€201.1B',
+    'm2-s1': 'Target: €401 / share (+10.5%)',
+    'm2-v2': '8.29%',
+    'm2-s2': '2026E–2030E Horizon (g = 2.34%)',
+    'badge-soon': 'Coming soon',
+    'proj3-title': 'IPO — OpenAI',
+    'proj3-text': 'Hypothetical IPO analysis: valuation multiples, strategic positioning, and market outlook.',
+    'proj4-title': 'LBO — Carrefour',
+    'proj4-text': 'Leveraged buyout model: debt structure, deleveraging schedule, value creation, and IRR returns analysis.',
+    'ptag-scenarios': '3 Scenarios',
+    'ptag-val': 'Valuation',
+    'ptag-leverage': 'Leverage',
+    'btn-excel': 'Excel File ↗',
+    'footer-text': '© 2026 Marcel Chanard · Marseille, France'
+  }
+};
+
+const ICON_SUN = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+const ICON_MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+
+const htmlEl = document.documentElement;
+const btnFr = document.getElementById('btn-fr');
+const btnEn = document.getElementById('btn-en');
+const themeIcon = document.getElementById('theme-icon');
+const btt = document.querySelector('.back-to-top');
+const i18nEls = document.querySelectorAll('[data-i18n]');
+let currentLang = null;
+
+function setLang(lang) {
+  if (lang === currentLang) return;
+  currentLang = lang;
+  i18nEls.forEach(el => {
+    const val = T[lang][el.dataset.i18n];
+    if (val !== undefined) el.innerHTML = val;
+  });
+  btnFr.classList.toggle('active', lang === 'fr');
+  btnEn.classList.toggle('active', lang === 'en');
+  htmlEl.lang = lang;
+  try { localStorage.setItem('lang', lang); } catch(e) {}
+}
+
+function toggleTheme() {
+  const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+  if (isDark) {
+    htmlEl.removeAttribute('data-theme');
+    themeIcon.innerHTML = ICON_SUN;
+    try { localStorage.setItem('theme', 'light'); } catch(e) {}
+  } else {
+    htmlEl.setAttribute('data-theme', 'dark');
+    themeIcon.innerHTML = ICON_MOON;
+    try { localStorage.setItem('theme', 'dark'); } catch(e) {}
+  }
+}
+
+window.addEventListener('scroll', () => {
+  btt.classList.toggle('visible', window.scrollY > 240);
+}, { passive: true });
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+(() => {
+  let savedLang = 'fr', savedTheme = 'light';
+  try {
+    savedLang = localStorage.getItem('lang') || 'fr';
+    savedTheme = localStorage.getItem('theme') || 'light';
+  } catch(e) {}
+  setLang(savedLang);
+  if (savedTheme === 'dark') {
+    htmlEl.setAttribute('data-theme', 'dark');
+    themeIcon.innerHTML = ICON_MOON;
+  }
+})();
+</script>
+</body>
+</html>
