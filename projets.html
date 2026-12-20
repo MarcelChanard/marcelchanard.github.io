@@ -517,7 +517,7 @@ footer {
       <!-- PROJET 1 -->
       <article class="project-card reveal">
         <div>
-          <div class="status-tag" data-i18n="p1-tag">Modélisation prévisionnelle · 2026</div>
+          <div class="status-tag" data-i18n="p1-tag">Modélisation prévisionnelle · 2025</div>
           <h2 class="project-title" data-i18n="proj1-title">Modèle d'analyse financière (3 scénarios)</h2>
           <p class="project-desc" data-i18n="proj1-text">
             Modèle Excel de projection financière sur 5 ans pour une entreprise B2B, intégrant trois scénarios (Base, Optimiste, Pessimiste). Projections du chiffre d'affaires et des charges par hypothèses de volumes, prix et marges opérationnelles, du CA jusqu'à l'EBIT, au NOPAT et au Free Cash Flow, avec tableau de bord de synthèse.
@@ -531,7 +531,6 @@ footer {
           </div>
           <div class="action-row">
             <a class="btn-primary" href="Marcel_CHANARD_Projet analyse financiere.xlsx" target="_blank" data-i18n="btn-excel">Fichier Excel ↗</a>
-            <a class="btn-secondary" href="Marcel_CHANARD_Note_Analyse_Financiere.pdf" target="_blank" data-i18n="btn-note">Note PDF ↗</a>
           </div>
         </div>
         <div class="metric-panel">
@@ -551,16 +550,17 @@ footer {
       <!-- PROJET 2 -->
       <article class="project-card reveal">
         <div>
-          <div class="status-tag" data-i18n="p2-tag">Valorisation d'entreprise · 2025</div>
+          <div class="status-tag" data-i18n="p2-tag">Valorisation d'entreprise · 2026</div>
           <h2 class="project-title" data-i18n="proj2-title">Valorisation DCF — LVMH</h2>
           <p class="project-desc" data-i18n="proj2-text">
-            Valorisation fondamentale de LVMH par actualisation des flux de trésorerie (DCF) sur 5 ans (2026–2030) à partir des états financiers publics. Détermination du coût moyen pondéré du capital (WACC à 7,71 %), projection des Free Cash Flows, calcul de la valeur terminale et tables de sensibilité.
+            Valorisation fondamentale de LVMH (Euronext Paris : MC) à partir des comptes consolidés 2023–2025, avec projections dynamiques sur 5 ans (2026E–2030E) à 3 scénarios intégrant le BFR, le CapEx et les retraitements IFRS 16. Calcul du CMPC/WACC (8,29 %) via le MEDAF, croissance perpétuelle g (2,34 %) par pondération géographique, passage VE aux Fonds Propres et analyse de sensibilité via Data Table.
           </p>
           <div class="pill-row">
             <span class="pill-tag">DCF</span>
-            <span class="pill-tag">WACC (7,71 %)</span>
-            <span class="pill-tag">LVMH</span>
-            <span class="pill-tag" data-i18n="ptag-valuation">Sensibilité</span>
+            <span class="pill-tag" data-i18n="ptag-wacc">WACC (8,29 %)</span>
+            <span class="pill-tag" data-i18n="ptag-scenarios">3 Scénarios</span>
+            <span class="pill-tag">IFRS 16</span>
+            <span class="pill-tag">Data Table</span>
           </div>
           <div class="action-row">
             <a class="btn-primary" href="Marcel_CHANARD_DCF_LVMH_2026.xlsx" target="_blank" data-i18n="btn-excel">Fichier Excel ↗</a>
@@ -569,13 +569,13 @@ footer {
         <div class="metric-panel">
           <div>
             <div class="metric-item-label" data-i18n="m2-l1">EV Implicite</div>
-            <div class="metric-item-value">250,5 Md€</div>
-            <div class="metric-item-sub" data-i18n="m2-s1">Soit 491 € / action</div>
+            <div class="metric-item-value" data-i18n="m2-v1">201,1 Md€</div>
+            <div class="metric-item-sub" data-i18n="m2-s1">Cible : 401 € / action (+10,5 %)</div>
           </div>
           <div>
             <div class="metric-item-label">WACC</div>
-            <div class="metric-item-value">7,71 %</div>
-            <div class="metric-item-sub" data-i18n="m2-s2">Horizon 2026–2030</div>
+            <div class="metric-item-value" data-i18n="m2-v2">8,29 %</div>
+            <div class="metric-item-sub" data-i18n="m2-s2">Horizon 2026E–2030E (g = 2,34 %)</div>
           </div>
         </div>
       </article>
@@ -637,126 +637,26 @@ const T = {
     'm1-v1': '5 ans',
     'm1-s1': 'Projections P&amp;L et FCF',
     'm1-l2': 'Cas modélisés',
-    'p2-tag': "Valorisation d'entreprise · 2025",
+    'p2-tag': "Valorisation d'entreprise · 2026",
     'proj2-title': 'Valorisation DCF — LVMH',
-    'proj2-text': "Valorisation fondamentale de LVMH par actualisation des flux de trésorerie (DCF) sur 5 ans (2026–2030) à partir des états financiers publics. Détermination du coût moyen pondéré du capital (WACC à 7,71 %), projection des Free Cash Flows, calcul de la valeur terminale et tables de sensibilité.",
+    'proj2-text': "Valorisation fondamentale de LVMH (Euronext Paris : MC) à partir des comptes consolidés 2023–2025, avec projections dynamiques sur 5 ans (2026E–2030E) à 3 scénarios intégrant le BFR, le CapEx et les retraitements IFRS 16. Calcul du CMPC/WACC (8,29 %) via le MEDAF, croissance perpétuelle g (2,34 %) par pondération géographique, passage VE aux Fonds Propres et analyse de sensibilité via Data Table.",
+    'ptag-wacc': 'WACC (8,29 %)',
     'm2-l1': 'EV Implicite',
-    'm2-s1': 'Soit 491 € / action',
-    'm2-s2': 'Horizon 2026–2030',
+    'm2-v1': '201,1 Md€',
+    'm2-s1': 'Cible : 401 € / action (+10,5 %)',
+    'm2-v2': '8,29 %',
+    'm2-s2': 'Horizon 2026E–2030E (g = 2,34 %)',
     'badge-soon': 'À venir',
     'proj3-title': "IPO d'OpenAI",
     'proj3-text': "Analyse d'une introduction en bourse fictive : multiples de valorisation, positionnement stratégique et perspectives de marché.",
     'proj4-title': 'LBO de Carrefour',
     'proj4-text': 'Modèle de leveraged buyout : structure de financement, désendettement, création de valeur et analyse du TRI.',
     'ptag-scenarios': '3 Scénarios',
-    'ptag-valuation': 'Sensibilité',
     'ptag-val': 'Valorisation',
     'ptag-leverage': 'Effet de levier',
     'btn-excel': 'Fichier Excel ↗',
-    'btn-note': 'Note PDF ↗',
     'footer-text': '© 2026 Marcel Chanard · Marseille, France'
   },
   en: {
     'nav-home': 'Home',
-    'nav-projects': 'Projects',
-    'nav-contact': 'Contact',
-    'page-eyebrow': 'Finance &amp; Modeling',
-    'page-title': 'My projects.',
-    'page-sub': 'Financial models built from scratch in Excel using public filings and operational assumptions.',
-    'group-published': 'Published Models',
-    'group-upcoming': 'In Progress',
-    'p1-tag': 'Financial Forecasting · 2026',
-    'proj1-title': 'Financial Analysis Model (3 Scenarios)',
-    'proj1-text': '5-year financial projection model for a B2B company built in Excel, featuring three scenarios (Base, Optimistic, Pessimistic). Revenue and cost projections driven by volume, price, and margin assumptions down to EBIT, NOPAT, and Free Cash Flow, complete with a KPI summary dashboard.',
-    'm1-l1': 'Forecast Horizon',
-    'm1-v1': '5 Years',
-    'm1-s1': 'P&amp;L and FCF Projections',
-    'm1-l2': 'Modeled Cases',
-    'p2-tag': 'Corporate Valuation · 2025',
-    'proj2-title': 'DCF Valuation — LVMH',
-    'proj2-text': '5-year fundamental DCF valuation of LVMH (2026–2030) based on public financial statements. Includes WACC calculation (7.71%), Free Cash Flow modeling, terminal value estimation, and sensitivity tables.',
-    'm2-l1': 'Implied EV',
-    'm2-s1': '€491 / share',
-    'm2-s2': '2026–2030 Horizon',
-    'badge-soon': 'Coming soon',
-    'proj3-title': 'IPO — OpenAI',
-    'proj3-text': 'Hypothetical IPO analysis: valuation multiples, strategic positioning, and market outlook.',
-    'proj4-title': 'LBO — Carrefour',
-    'proj4-text': 'Leveraged buyout model: debt structure, deleveraging schedule, value creation, and IRR returns analysis.',
-    'ptag-scenarios': '3 Scenarios',
-    'ptag-valuation': 'Sensitivity',
-    'ptag-val': 'Valuation',
-    'ptag-leverage': 'Leverage',
-    'btn-excel': 'Excel File ↗',
-    'btn-note': 'PDF Note ↗',
-    'footer-text': '© 2026 Marcel Chanard · Marseille, France'
-  }
-};
-
-const ICON_SUN = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
-const ICON_MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-
-const htmlEl = document.documentElement;
-const btnFr = document.getElementById('btn-fr');
-const btnEn = document.getElementById('btn-en');
-const themeIcon = document.getElementById('theme-icon');
-const btt = document.querySelector('.back-to-top');
-const i18nEls = document.querySelectorAll('[data-i18n]');
-let currentLang = null;
-
-function setLang(lang) {
-  if (lang === currentLang) return;
-  currentLang = lang;
-  i18nEls.forEach(el => {
-    const val = T[lang][el.dataset.i18n];
-    if (val !== undefined) el.innerHTML = val;
-  });
-  btnFr.classList.toggle('active', lang === 'fr');
-  btnEn.classList.toggle('active', lang === 'en');
-  htmlEl.lang = lang;
-  try { localStorage.setItem('lang', lang); } catch(e) {}
-}
-
-function toggleTheme() {
-  const isDark = htmlEl.getAttribute('data-theme') === 'dark';
-  if (isDark) {
-    htmlEl.removeAttribute('data-theme');
-    themeIcon.innerHTML = ICON_SUN;
-    try { localStorage.setItem('theme', 'light'); } catch(e) {}
-  } else {
-    htmlEl.setAttribute('data-theme', 'dark');
-    themeIcon.innerHTML = ICON_MOON;
-    try { localStorage.setItem('theme', 'dark'); } catch(e) {}
-  }
-}
-
-window.addEventListener('scroll', () => {
-  btt.classList.toggle('visible', window.scrollY > 240);
-}, { passive: true });
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.12 });
-
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
-
-(() => {
-  let savedLang = 'fr', savedTheme = 'light';
-  try {
-    savedLang = localStorage.getItem('lang') || 'fr';
-    savedTheme = localStorage.getItem('theme') || 'light';
-  } catch(e) {}
-  setLang(savedLang);
-  if (savedTheme === 'dark') {
-    htmlEl.setAttribute('data-theme', 'dark');
-    themeIcon.innerHTML = ICON_MOON;
-  }
-})();
-</script>
-</body>
-</html>
+    'nav
