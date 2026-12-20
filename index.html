@@ -19,6 +19,7 @@
   --accent: #0071e3;
   --accent-hover: #0077ed;
   --accent-tint: rgba(0, 113, 227, 0.08);
+  --spotlight: rgba(0, 113, 227, 0.055);
   --border: rgba(0, 0, 0, 0.08);
   --nav-bg: rgba(255, 255, 255, 0.78);
   --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.04);
@@ -39,6 +40,7 @@
   --accent: #2997ff;
   --accent-hover: #47a6ff;
   --accent-tint: rgba(41, 151, 255, 0.14);
+  --spotlight: rgba(41, 151, 255, 0.11);
   --border: rgba(255, 255, 255, 0.1);
   --nav-bg: rgba(0, 0, 0, 0.78);
   --card-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
@@ -60,9 +62,31 @@ body {
   color: var(--text);
   line-height: 1.5;
   transition: background-color 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
 }
 
 a { color: inherit; text-decoration: none; }
+
+a:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ── Subtle Floating Points Canvas ── */
+#floating-points {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Keep content cleanly above the subtle canvas */
+.hero-inner, .container, footer > span {
+  position: relative;
+  z-index: 2;
+}
 
 /* ── Glassmorphic Apple-style Navbar ── */
 .topbar {
@@ -75,6 +99,20 @@ a { color: inherit; text-decoration: none; }
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--border);
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0.75;
+  pointer-events: none;
 }
 
 .topbar-inner {
@@ -91,7 +129,10 @@ a { color: inherit; text-decoration: none; }
   font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.015em;
+  transition: opacity 0.2s ease;
 }
+
+.brand:hover { opacity: 0.75; }
 
 .nav {
   display: flex;
@@ -105,14 +146,39 @@ a { color: inherit; text-decoration: none; }
 }
 
 .nav-links a {
+  position: relative;
   font-size: 12.5px;
   font-weight: 400;
   color: var(--text-secondary);
+  padding: 4px 0;
   transition: color 0.2s ease;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: var(--accent);
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
 }
 
 .nav-links a:hover, .nav-links a.active {
   color: var(--text);
+}
+
+.nav-links a.active {
+  font-weight: 500;
+}
+
+.nav-links a.active::after {
+  transform: scaleX(1);
+  opacity: 1;
 }
 
 .controls {
@@ -143,7 +209,7 @@ a { color: inherit; text-decoration: none; }
   color: var(--text);
 }
 
-.theme-toggle {
+.theme-toggle, .menu-toggle {
   background: none;
   border: none;
   cursor: pointer;
@@ -154,12 +220,57 @@ a { color: inherit; text-decoration: none; }
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle:hover, .menu-toggle:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.theme-toggle:active { transform: scale(0.92); }
+
+.menu-toggle { display: none; }
+
+/* Mobile Dropdown Drawer */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  top: 52px;
+  left: 0;
+  right: 0;
+  z-index: 99;
+  background: var(--nav-bg);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px 18px;
+  flex-direction: column;
+  gap: 4px;
+  opacity: 0;
+  transform: translateY(-8px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.mobile-nav.open {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.mobile-nav a {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 10px 6px;
+  border-radius: 10px;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-.theme-toggle:hover {
-  background: var(--surface-alt);
+.mobile-nav a:hover, .mobile-nav a.active {
   color: var(--text);
+  background: var(--surface-alt);
 }
 
 /* ── Hero Section ── */
@@ -177,7 +288,7 @@ a { color: inherit; text-decoration: none; }
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   padding: 6px 14px;
   border-radius: 999px;
   background: var(--accent-tint);
@@ -186,13 +297,36 @@ a { color: inherit; text-decoration: none; }
   font-weight: 500;
   letter-spacing: -0.01em;
   margin-bottom: 24px;
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+.status-pill:hover {
+  transform: translateY(-1px);
 }
 
 .status-dot {
+  position: relative;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--accent);
+  flex-shrink: 0;
+}
+
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  opacity: 0;
+  animation: pulseDot 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+@keyframes pulseDot {
+  0% { transform: scale(0.8); opacity: 0.55; }
+  70% { transform: scale(2.1); opacity: 0; }
+  100% { transform: scale(2.1); opacity: 0; }
 }
 
 h1 {
@@ -210,7 +344,7 @@ h1 {
   letter-spacing: -0.02em;
   line-height: 1.3;
   margin: 18px auto 0;
-  max-width: 680px;
+  max-width: 700px;
 }
 
 .hero-actions {
@@ -233,12 +367,17 @@ h1 {
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  transition: background 0.2s ease, transform 0.2s ease;
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-primary:hover {
   background: var(--accent-hover);
-  transform: translateY(-1px);
+  transform: translateY(-1.5px);
+  box-shadow: 0 8px 20px rgba(0, 113, 227, 0.24);
+}
+
+.btn-primary:active, .btn-secondary:active {
+  transform: translateY(0) scale(0.98);
 }
 
 .btn-secondary {
@@ -252,25 +391,22 @@ h1 {
   font-size: 15px;
   font-weight: 500;
   letter-spacing: -0.01em;
-  transition: opacity 0.2s ease, transform 0.2s ease;
+  border: 1px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
 .btn-secondary:hover {
-  opacity: 0.85;
-  transform: translateY(-1px);
+  border-color: var(--border);
+  transform: translateY(-1.5px);
 }
 
 /* ── Section Layout ── */
-.band-alt {
-  background: var(--bg-alt);
-}
-
-.band-main {
-  background: var(--bg);
-}
+.band-alt { background: var(--bg-alt); }
+.band-main { background: var(--bg); }
 
 section {
   padding: 104px 24px;
+  scroll-margin-top: 52px;
 }
 
 .container {
@@ -307,6 +443,44 @@ h2 {
   font-weight: 400;
 }
 
+/* ── Subtle Spotlight Card Surface ── */
+.interactive-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1),
+              box-shadow 0.3s ease,
+              border-color 0.3s ease;
+}
+
+.interactive-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.interactive-card:hover::before {
+  opacity: 1;
+}
+
+.interactive-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+.interactive-card:hover {
+  border-color: var(--border);
+}
+
 /* ── Bento Grid (About & Highlights) ── */
 .bento-grid {
   display: grid;
@@ -322,7 +496,6 @@ h2 {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s ease;
 }
 
 .band-main .bento-card {
@@ -372,6 +545,7 @@ h2 {
   color: var(--text);
   line-height: 1.1;
   margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
 }
 
 /* ── Experience & Leadership Cards ── */
@@ -385,7 +559,11 @@ h2 {
   background: var(--surface-alt);
   border-radius: var(--radius-lg);
   padding: 36px 40px;
-  transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.exp-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow);
 }
 
 .band-alt .exp-card {
@@ -422,6 +600,7 @@ h2 {
   background: var(--bg);
   padding: 5px 12px;
   border-radius: 999px;
+  white-space: nowrap;
 }
 
 .band-main .exp-date {
@@ -468,6 +647,11 @@ h2 {
   justify-content: space-between;
 }
 
+.project-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--card-shadow-hover);
+}
+
 .project-badge {
   display: inline-block;
   font-size: 12px;
@@ -490,6 +674,13 @@ h2 {
   background: var(--surface-alt);
   padding: 6px 12px;
   border-radius: 999px;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.pill-tag:hover {
+  background: var(--accent-tint);
+  color: var(--accent);
+  transform: translateY(-1px);
 }
 
 .band-main .pill-tag {
@@ -516,6 +707,11 @@ h2 {
   padding: 24px;
 }
 
+.module-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow);
+}
+
 .module-card h4 {
   font-size: 15px;
   font-weight: 600;
@@ -540,17 +736,24 @@ h2 {
 .contact-tile {
   background: var(--surface);
   border-radius: var(--radius-md);
-  padding: 26px 24px;
+  padding: 24px 22px;
   box-shadow: var(--card-shadow);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 6px;
 }
 
 .contact-tile:hover {
   transform: translateY(-3px);
   box-shadow: var(--card-shadow-hover);
+}
+
+.contact-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .contact-label {
@@ -560,10 +763,41 @@ h2 {
 }
 
 .contact-val {
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--accent);
+  word-break: break-word;
+  transition: opacity 0.2s ease;
 }
+
+.contact-val:hover { opacity: 0.8; }
+
+.copy-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.copy-btn:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.copy-btn.copied {
+  color: var(--accent);
+  background: var(--accent-tint);
+}
+
+.copy-btn:active { transform: scale(0.9); }
 
 footer {
   padding: 40px 24px;
@@ -574,11 +808,72 @@ footer {
   border-top: 1px solid var(--border);
 }
 
+/* ── Toast & Back-to-Top ── */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 26px;
+  z-index: 120;
+  transform: translateX(-50%) translateY(14px);
+  opacity: 0;
+  pointer-events: none;
+  background: var(--text);
+  color: var(--bg);
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.back-to-top {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 110;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--nav-bg);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(10px);
+  pointer-events: none;
+  box-shadow: var(--card-shadow);
+  transition: opacity 0.25s ease, transform 0.25s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.back-to-top:hover {
+  color: var(--text);
+  transform: translateY(-2px);
+}
+
 /* ── Subtle Reveal Animation ── */
 .reveal {
   opacity: 0;
   transform: translateY(18px);
-  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal.visible {
   opacity: 1;
@@ -592,20 +887,30 @@ footer {
   .module-grid, .contact-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 580px) {
+@media (max-width: 640px) {
   .nav-links { display: none; }
+  .menu-toggle { display: flex; }
+  .mobile-nav { display: flex; }
   .module-grid, .contact-grid { grid-template-columns: 1fr; }
   .exp-card, .bento-card, .project-card { padding: 26px 22px; }
   section { padding: 72px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .status-dot::after { animation: none; }
 }
 </style>
 </head>
 <body>
 
+<canvas id="floating-points" aria-hidden="true"></canvas>
+
 <header class="topbar">
   <div class="topbar-inner">
     <a href="#" class="brand">Marcel Chanard</a>
-    <nav class="nav">
+    <nav class="nav" aria-label="Navigation principale">
       <div class="nav-links">
         <a href="#profil" data-i18n="nav-about">Profil</a>
         <a href="#experience" data-i18n="nav-exp">Expérience</a>
@@ -622,21 +927,36 @@ footer {
             <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
           </svg>
         </button>
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menu" aria-expanded="false" onclick="toggleMobileMenu()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
       </div>
     </nav>
   </div>
+  <div class="scroll-progress" id="scroll-progress"></div>
 </header>
+
+<div class="mobile-nav" id="mobile-nav">
+  <a href="#profil" data-i18n="nav-about" onclick="closeMobileMenu()">Profil</a>
+  <a href="#experience" data-i18n="nav-exp" onclick="closeMobileMenu()">Expérience</a>
+  <a href="#projets" data-i18n="nav-proj" onclick="closeMobileMenu()">Projets</a>
+  <a href="#formation" data-i18n="nav-edu" onclick="closeMobileMenu()">Formation</a>
+  <a href="#competences" data-i18n="nav-skills" onclick="closeMobileMenu()">Compétences</a>
+  <a href="#contact" data-i18n="nav-contact" onclick="closeMobileMenu()">Contact</a>
+</div>
 
 <!-- HERO -->
 <div class="hero">
   <div class="hero-inner reveal visible">
     <div class="status-pill">
       <span class="status-dot"></span>
-      <span data-i18n="hero-badge">En recherche de stage en Gestion de Patrimoine · 19 Avril – 16 Juin</span>
+      <span data-i18n="hero-badge">En recherche de stage en Analyse Financière · 19 Avril – 16 Juin</span>
     </div>
     <h1>Marcel Chanard</h1>
     <p class="hero-headline" data-i18n="hero-sub">
-      Étudiant franco-américain en 2ᵉ année de BUT GEA (parcours GC2F). Analyse financière, modélisation Excel et gestion de patrimoine.
+      Étudiant franco-américain en 2ᵉ année de BUT GEA (parcours GC2F). Analyse financière, modélisation Excel et valorisation d'entreprise.
     </p>
     <div class="hero-actions">
       <a href="#contact" class="btn-primary" data-i18n="hero-cta-primary">Me contacter</a>
@@ -653,7 +973,7 @@ footer {
       <h2 data-i18n="title-about">Une double culture. Une rigueur analytique.</h2>
     </div>
     <div class="bento-grid">
-      <div class="bento-card col-7 reveal">
+      <div class="bento-card interactive-card col-7 reveal">
         <div>
           <div class="card-kicker" data-i18n="about-k1">Parcours Franco-Américain</div>
           <h3 class="card-title" data-i18n="about-t1">Né aux États-Unis, formé en France.</h3>
@@ -662,24 +982,24 @@ footer {
           </p>
         </div>
       </div>
-      <div class="bento-card col-5 reveal">
+      <div class="bento-card interactive-card col-5 reveal">
         <div>
           <div class="card-kicker" data-i18n="about-k2">Objectif</div>
-          <h3 class="card-title" data-i18n="about-t2">Conseiller en Gestion de Patrimoine</h3>
+          <h3 class="card-title" data-i18n="about-t2">Analyse Financière &amp; Corporate Finance</h3>
           <p class="card-body" data-i18n="about-p2">
-            Spécialisé en Gestion Comptable, Fiscale et Financière (GC2F), je développe mes compétences en valorisation, fiscalité et structuration de données pour accompagner demain des clients privés.
+            Spécialisé en Gestion Comptable, Fiscale et Financière (GC2F), je développe mes compétences en diagnostic financier, valorisation d'entreprise et modélisation pour éclairer les décisions financières et d'investissement.
           </p>
         </div>
       </div>
-      <div class="bento-card col-4 reveal">
-        <div class="stat-highlight">25+</div>
+      <div class="bento-card interactive-card col-4 reveal">
+        <div class="stat-highlight" data-count="25" data-suffix="+">25+</div>
         <div class="card-body" data-i18n="stat-1">Clients suivis et 10+ estimations réalisées lors de mon stage en agence immobilière.</div>
       </div>
-      <div class="bento-card col-4 reveal">
-        <div class="stat-highlight">30</div>
+      <div class="bento-card interactive-card col-4 reveal">
+        <div class="stat-highlight" data-count="30" data-suffix="">30</div>
         <div class="card-body" data-i18n="stat-2">Étudiants représentés en tant que délégué de classe depuis la 1ʳᵉ année à l'IUT.</div>
       </div>
-      <div class="bento-card col-4 reveal">
+      <div class="bento-card interactive-card col-4 reveal">
         <div class="stat-highlight">7a</div>
         <div class="card-body" data-i18n="stat-3">Niveau en escalade, randonnées dans les Calanques, voyages internationaux et Permis A.</div>
       </div>
@@ -687,7 +1007,7 @@ footer {
   </div>
 </section>
 
-<!-- EXPÉRIENCE & RESPONSABILITÉS -->
+<!-- EXPÉRIENCE & RESPONSABILITÉS (Ordre antéchronologique) -->
 <section id="experience" class="band-main">
   <div class="container">
     <div class="section-header reveal">
@@ -696,7 +1016,20 @@ footer {
     </div>
     <div class="exp-stack">
 
-      <div class="exp-card reveal">
+      <div class="exp-card interactive-card reveal">
+        <div class="exp-top">
+          <div>
+            <h3 class="exp-role" data-i18n="exp2-role">Opérateur de ligne — Mise en bouteille &amp; Palettisation</h3>
+            <div class="exp-org" data-i18n="exp2-org">Coopératives viticoles du Vaucluse (Mission d'intérim)</div>
+          </div>
+          <span class="exp-date" data-i18n="exp2-date">Été 2026</span>
+        </div>
+        <ul class="clean-list single-col">
+          <li data-i18n="exp2-li1">Mise en bouteille et palettisation pour des producteurs du Luberon et de Châteauneuf-du-Pape (appellations AOC), sur des lignes à haute cadence dépassant 25 000 bouteilles/jour.</li>
+        </ul>
+      </div>
+
+      <div class="exp-card interactive-card reveal">
         <div class="exp-top">
           <div>
             <h3 class="exp-role" data-i18n="exp1-role">Assistant d'agence immobilière (Stage)</h3>
@@ -712,20 +1045,7 @@ footer {
         </ul>
       </div>
 
-      <div class="exp-card reveal">
-        <div class="exp-top">
-          <div>
-            <h3 class="exp-role" data-i18n="exp2-role">Opérateur de ligne — Mise en bouteille &amp; Palettisation</h3>
-            <div class="exp-org" data-i18n="exp2-org">Coopératives viticoles du Vaucluse (Mission d'intérim)</div>
-          </div>
-          <span class="exp-date" data-i18n="exp2-date">Été 2026</span>
-        </div>
-        <ul class="clean-list single-col">
-          <li data-i18n="exp2-li1">Mise en bouteille et palettisation pour des producteurs du Luberon et de Châteauneuf-du-Pape (appellations AOC), sur des lignes à haute cadence dépassant 25 000 bouteilles/jour.</li>
-        </ul>
-      </div>
-
-      <div class="exp-card reveal">
+      <div class="exp-card interactive-card reveal">
         <div class="exp-top">
           <div>
             <h3 class="exp-role" data-i18n="exp3-role">Délégué de classe</h3>
@@ -753,7 +1073,7 @@ footer {
     </div>
 
     <div class="bento-grid">
-      <div class="project-card col-6 reveal">
+      <div class="project-card interactive-card col-6 reveal">
         <div>
           <span class="project-badge" data-i18n="p1-badge">Projet Personnel · 2026</span>
           <h3 class="card-title" data-i18n="p1-title">Modèle financier multi-scénarios (3 cas)</h3>
@@ -769,7 +1089,7 @@ footer {
         </div>
       </div>
 
-      <div class="project-card col-6 reveal">
+      <div class="project-card interactive-card col-6 reveal">
         <div>
           <span class="project-badge" data-i18n="p2-badge">Valorisation · 2026</span>
           <h3 class="card-title" data-i18n="p2-title">Valorisation DCF — LVMH</h3>
@@ -801,14 +1121,14 @@ footer {
     </div>
 
     <div class="edu-grid">
-      <div class="bento-card reveal">
+      <div class="bento-card interactive-card reveal">
         <div>
           <div class="card-kicker">2025 – Présent · Marseille</div>
           <h3 class="card-title" data-i18n="edu1-title">BUT GEA — Parcours GC2F (2ᵉ année)</h3>
           <p class="card-body" data-i18n="edu1-sub">IUT d'Aix-Marseille, site de Saint-Jérôme · Gestion Comptable, Fiscale et Financière.</p>
         </div>
       </div>
-      <div class="bento-card reveal">
+      <div class="bento-card interactive-card reveal">
         <div>
           <div class="card-kicker">2025 · Mention Bien</div>
           <h3 class="card-title" data-i18n="edu2-title">Baccalauréat Général</h3>
@@ -818,19 +1138,19 @@ footer {
     </div>
 
     <div class="module-grid">
-      <div class="module-card reveal">
+      <div class="module-card interactive-card reveal">
         <h4 data-i18n="mod1-t">Évaluation &amp; Modélisation</h4>
         <p data-i18n="mod1-d">Rentabilité et valorisation de projets d'investissement : VAN (NPV), TRI (IRR), FCF et coût du capital (CMPC/WACC).</p>
       </div>
-      <div class="module-card reveal">
+      <div class="module-card interactive-card reveal">
         <h4 data-i18n="mod2-t">Diagnostic Financier</h4>
         <p data-i18n="mod2-d">Solvabilité et performance opérationnelle : SIG, bilan fonctionnel retraité (dont crédit-bail), BFR et trésorerie nette.</p>
       </div>
-      <div class="module-card reveal">
+      <div class="module-card interactive-card reveal">
         <h4 data-i18n="mod3-t">Fiscalité</h4>
         <p data-i18n="mod3-d">Détermination de l'IS et de l'IR (BIC), arbitrage et choix d'options fiscales pour optimiser la charge d'imposition.</p>
       </div>
-      <div class="module-card reveal">
+      <div class="module-card interactive-card reveal">
         <h4 data-i18n="mod4-t">Comptabilité &amp; Contrôle</h4>
         <p data-i18n="mod4-d">Maîtrise des états financiers (liasse fiscale), travaux de clôture et d'inventaire (provisions, amortissements, régularisations).</p>
       </div>
@@ -846,21 +1166,21 @@ footer {
       <h2 data-i18n="title-skills">Outils &amp; Compétences.</h2>
     </div>
     <div class="bento-grid">
-      <div class="bento-card col-4 reveal">
+      <div class="bento-card interactive-card col-4 reveal">
         <div>
           <div class="card-kicker" data-i18n="sk1-k">Bureautique &amp; Data</div>
           <h3 class="card-title">Excel Avancé</h3>
           <p class="card-body" data-i18n="sk1-d">Formules complexes, automatisation, tableaux de bord dynamiques, analyse de données et tableaux croisés dynamiques (TCD).</p>
         </div>
       </div>
-      <div class="bento-card col-4 reveal">
+      <div class="bento-card interactive-card col-4 reveal">
         <div>
           <div class="card-kicker" data-i18n="sk2-k">Productivité &amp; Vérification</div>
           <h3 class="card-title" data-i18n="sk2-t">Intelligence Artificielle</h3>
           <p class="card-body" data-i18n="sk2-d">Utilisation de Claude et Codex comme assistants pour structurer des analyses et réviser, avec contrôle systématique des calculs.</p>
         </div>
       </div>
-      <div class="bento-card col-4 reveal">
+      <div class="bento-card interactive-card col-4 reveal">
         <div>
           <div class="card-kicker" data-i18n="sk3-k">Communication</div>
           <h3 class="card-title" data-i18n="sk3-t">Anglais &amp; Français</h3>
@@ -877,22 +1197,35 @@ footer {
     <div class="section-header reveal">
       <div class="section-eyebrow" data-i18n="eyebrow-contact">Contact</div>
       <h2 data-i18n="title-contact">Échangeons ensemble.</h2>
-      <p class="section-lead" data-i18n="lead-contact">Disponible pour un stage en Gestion de Patrimoine du 19 avril au 16 juin. Basé à Marseille (Permis A, véhiculé).</p>
+      <p class="section-lead" data-i18n="lead-contact">Disponible pour un stage en Analyse Financière du 19 avril au 16 juin. Basé à Marseille (Permis A, véhiculé).</p>
     </div>
     <div class="contact-grid">
-      <a class="contact-tile reveal" href="mailto:marcelchanard@gmail.com.com">
-        <span class="contact-label">Email</span>
-        <span class="contact-val">marcelchanard@gmail.com</span>
-      </a>
-      <a class="contact-tile reveal" href="tel:+33744529534">
-        <span class="contact-label" data-i18n="c-phone">Téléphone</span>
-        <span class="contact-val">07 44 52 95 34</span>
-      </a>
-      <a class="contact-tile reveal" href="https://fr.linkedin.com/in/mchanard" target="_blank" rel="noreferrer">
+      <div class="contact-tile interactive-card reveal">
+        <div class="contact-tile-head">
+          <span class="contact-label">Email</span>
+          <button class="copy-btn" type="button" onclick="copyText('marcelchanard@gmail.com', 'email', this)" aria-label="Copier l'email" title="Copier">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+        <a class="contact-val" href="mailto:marcelchanard@gmail.com">marcelchanard@gmail.com</a>
+      </div>
+
+      <div class="contact-tile interactive-card reveal">
+        <div class="contact-tile-head">
+          <span class="contact-label" data-i18n="c-phone">Téléphone</span>
+          <button class="copy-btn" type="button" onclick="copyText('+33744529534', 'phone', this)" aria-label="Copier le numéro" title="Copier">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+        <a class="contact-val" href="tel:+33744529534">07 44 52 95 34</a>
+      </div>
+
+      <a class="contact-tile interactive-card reveal" href="https://fr.linkedin.com/in/mchanard" target="_blank" rel="noreferrer">
         <span class="contact-label">LinkedIn</span>
         <span class="contact-val">linkedin.com/in/mchanard ↗</span>
       </a>
-      <a class="contact-tile reveal" href="CV_Chanard_Marcel.pdf" target="_blank">
+
+      <a class="contact-tile interactive-card reveal" href="CV_Chanard_Marcel.pdf" target="_blank">
         <span class="contact-label">Curriculum Vitae</span>
         <span class="contact-val" data-i18n="c-cv">Télécharger (PDF) ↗</span>
       </a>
@@ -904,6 +1237,14 @@ footer {
   <span data-i18n="footer-text">© 2026 Marcel Chanard · Marseille, France</span>
 </footer>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<button class="back-to-top" id="back-to-top" aria-label="Retour en haut" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="18 15 12 9 6 15"/>
+  </svg>
+</button>
+
 <script>
 const T = {
   fr: {
@@ -913,8 +1254,8 @@ const T = {
     'nav-edu': 'Formation',
     'nav-skills': 'Compétences',
     'nav-contact': 'Contact',
-    'hero-badge': 'En recherche de stage en Gestion de Patrimoine · 19 Avril – 16 Juin',
-    'hero-sub': 'Étudiant franco-américain en 2ᵉ année de BUT GEA (parcours GC2F). Analyse financière, modélisation Excel et gestion de patrimoine.',
+    'hero-badge': 'En recherche de stage en Analyse Financière · 19 Avril – 16 Juin',
+    'hero-sub': "Étudiant franco-américain en 2ᵉ année de BUT GEA (parcours GC2F). Analyse financière, modélisation Excel et valorisation d'entreprise.",
     'hero-cta-primary': 'Me contacter',
     'hero-cta-cv': 'Télécharger le CV ↗',
     'eyebrow-about': 'Profil',
@@ -923,8 +1264,8 @@ const T = {
     'about-t1': 'Né aux États-Unis, formé en France.',
     'about-p1': "Après 16 ans passés aux États-Unis dans l'État de Washington, j'ai rejoint la France pour poursuivre mes études supérieures. Bilingue natif anglais-français, j'allie l'approche pragmatique anglo-saxonne à la rigueur comptable et fiscale française.",
     'about-k2': 'Objectif',
-    'about-t2': 'Conseiller en Gestion de Patrimoine',
-    'about-p2': "Spécialisé en Gestion Comptable, Fiscale et Financière (GC2F), je développe mes compétences en valorisation, fiscalité et structuration de données pour accompagner demain des clients privés.",
+    'about-t2': 'Analyse Financière &amp; Corporate Finance',
+    'about-p2': "Spécialisé en Gestion Comptable, Fiscale et Financière (GC2F), je développe mes compétences en diagnostic financier, valorisation d'entreprise et modélisation pour éclairer les décisions financières et d'investissement.",
     'stat-1': "Clients suivis et 10+ estimations réalisées lors de mon stage en agence immobilière.",
     'stat-2': "Étudiants représentés en tant que délégué de classe depuis la 1ʳᵉ année à l'IUT.",
     'stat-3': "Niveau en escalade, randonnées dans les Calanques, voyages internationaux et Permis A.",
@@ -981,10 +1322,12 @@ const T = {
     'sk3-d': 'Anglais langue maternelle (américain) et français bilingue. Capacité à rédiger et présenter des analyses financières dans les deux langues.',
     'eyebrow-contact': 'Contact',
     'title-contact': 'Échangeons ensemble.',
-    'lead-contact': 'Disponible pour un stage en Gestion de Patrimoine du 19 avril au 16 juin. Basé à Marseille (Permis A, véhiculé).',
+    'lead-contact': 'Disponible pour un stage en Analyse Financière du 19 avril au 16 juin. Basé à Marseille (Permis A, véhiculé).',
     'c-phone': 'Téléphone',
     'c-cv': 'Télécharger (PDF) ↗',
-    'footer-text': '© 2026 Marcel Chanard · Marseille, France'
+    'footer-text': '© 2026 Marcel Chanard · Marseille, France',
+    'toast-email': 'Email copié dans le presse-papiers',
+    'toast-phone': 'Téléphone copié dans le presse-papiers'
   },
   en: {
     'nav-about': 'About',
@@ -993,8 +1336,8 @@ const T = {
     'nav-edu': 'Education',
     'nav-skills': 'Skills',
     'nav-contact': 'Contact',
-    'hero-badge': 'Seeking a Wealth Management Internship · April 19 – June 16',
-    'hero-sub': 'Franco-American 2nd-year Business Management student (BUT GEA — Accounting, Tax & Finance track). Financial analysis, Excel modeling & wealth management.',
+    'hero-badge': 'Seeking a Financial Analysis Internship · April 19 – June 16',
+    'hero-sub': 'Franco-American 2nd-year Business Management student (BUT GEA — Accounting, Tax & Finance track). Financial analysis, Excel modeling & corporate valuation.',
     'hero-cta-primary': 'Get in touch',
     'hero-cta-cv': 'Download Resume ↗',
     'eyebrow-about': 'Profile',
@@ -1003,8 +1346,8 @@ const T = {
     'about-t1': 'Born in the US, educated in France.',
     'about-p1': 'After 16 years growing up in Washington State, I moved to France to pursue my higher education. A native English and fluent French speaker, I combine Anglo-Saxon pragmatism with French accounting and tax precision.',
     'about-k2': 'Career Focus',
-    'about-t2': 'Wealth Management Advisor',
-    'about-p2': 'Specializing in Accounting, Tax, and Finance (GC2F), I am building core capabilities in valuation, taxation, and data structuring to advise private clients.',
+    'about-t2': 'Financial Analysis &amp; Corporate Finance',
+    'about-p2': 'Specializing in Accounting, Tax, and Finance (GC2F), I am building core capabilities in financial diagnostics, corporate valuation, and modeling to support financial and investment decisions.',
     'stat-1': 'Clients managed and 10+ property valuations completed during my real estate agency internship.',
     'stat-2': 'Classmates represented as elected Class Delegate since Year 1 at IUT Aix-Marseille.',
     'stat-3': 'Sport climbing grade (7a), Calanques hiking, international travel, and motorcycle license (Permis A).',
@@ -1061,22 +1404,33 @@ const T = {
     'sk3-d': 'Native American English and bilingual French. Experienced in drafting and presenting financial analyses in both languages.',
     'eyebrow-contact': 'Contact',
     'title-contact': "Let's connect.",
-    'lead-contact': 'Available for a Wealth Management internship from April 19 to June 16. Based in Marseille (Driver & motorcycle license).',
+    'lead-contact': 'Available for a Financial Analysis internship from April 19 to June 16. Based in Marseille (Driver & motorcycle license).',
     'c-phone': 'Phone',
     'c-cv': 'Download (PDF) ↗',
-    'footer-text': '© 2026 Marcel Chanard · Marseille, France'
+    'footer-text': '© 2026 Marcel Chanard · Marseille, France',
+    'toast-email': 'Email copied to clipboard',
+    'toast-phone': 'Phone number copied to clipboard'
   }
 };
 
 const ICON_SUN = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
 const ICON_MOON = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+const ICON_COPY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const ICON_CHECK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
 
 const htmlEl = document.documentElement;
 const btnFr = document.getElementById('btn-fr');
 const btnEn = document.getElementById('btn-en');
 const themeIcon = document.getElementById('theme-icon');
 const i18nEls = document.querySelectorAll('[data-i18n]');
+const mobileNav = document.getElementById('mobile-nav');
+const menuToggle = document.getElementById('menu-toggle');
+const progressBar = document.getElementById('scroll-progress');
+const backToTopBtn = document.getElementById('back-to-top');
+const toastEl = document.getElementById('toast');
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let currentLang = null;
+let toastTimer = null;
 
 function setLang(lang) {
   if (lang === currentLang) return;
@@ -1104,17 +1458,226 @@ function toggleTheme() {
   }
 }
 
-// Smooth scroll-reveal
-const observer = new IntersectionObserver((entries) => {
+function toggleMobileMenu() {
+  const open = mobileNav.classList.toggle('open');
+  menuToggle.setAttribute('aria-expanded', String(open));
+}
+
+function closeMobileMenu() {
+  mobileNav.classList.remove('open');
+  menuToggle.setAttribute('aria-expanded', 'false');
+}
+
+/* ── Copy to Clipboard + Toast ── */
+function showToast(message) {
+  toastEl.textContent = message;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+}
+
+function copyText(value, type, btn) {
+  const msg = T[currentLang || 'fr'][type === 'email' ? 'toast-email' : 'toast-phone'];
+  const finish = () => {
+    btn.classList.add('copied');
+    btn.innerHTML = ICON_CHECK;
+    showToast(msg);
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = ICON_COPY;
+    }, 1800);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(value).then(finish).catch(finish);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = value;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch(e) {}
+    document.body.removeChild(ta);
+    finish();
+  }
+}
+
+/* ── Subtle Cursor Spotlight on Cards ── */
+if (!prefersReducedMotion) {
+  document.querySelectorAll('.interactive-card').forEach(card => {
+    card.addEventListener('pointermove', (e) => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+    });
+  });
+}
+
+/* ── Scroll Progress, Back-to-Top & Scroll-Spy ── */
+const sections = Array.from(document.querySelectorAll('section[id]'));
+const navAnchors = document.querySelectorAll('.nav-links a, .mobile-nav a');
+
+function onScroll() {
+  const scrollTop = window.scrollY;
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  const ratio = docHeight > 0 ? Math.min(Math.max(scrollTop / docHeight, 0), 1) : 0;
+  progressBar.style.transform = `scaleX(${ratio})`;
+
+  backToTopBtn.classList.toggle('visible', scrollTop > 420);
+
+  let activeId = '';
+  const triggerLine = scrollTop + 140;
+  for (const sec of sections) {
+    if (triggerLine >= sec.offsetTop) activeId = sec.id;
+  }
+  navAnchors.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + activeId);
+  });
+}
+
+window.addEventListener('scroll', onScroll, { passive: true });
+
+/* ── Staggered Scroll-Reveal & Stat Count-Up ── */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.count, 10);
+  const suffix = el.dataset.suffix || '';
+  if (isNaN(target) || prefersReducedMotion) {
+    el.textContent = target + suffix;
+    return;
+  }
+  const duration = 900;
+  const start = performance.now();
+  function step(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(eased * target) + suffix;
+    if (t < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
+    if (!entry.isIntersecting) return;
+    const el = entry.target;
+    const siblings = Array.from(el.parentElement.children).filter(c => c.classList.contains('reveal'));
+    const idx = siblings.indexOf(el);
+    if (idx > 0 && idx < 6) {
+      el.style.transitionDelay = (idx * 65) + 'ms';
     }
+    el.classList.add('visible');
+    const counter = el.querySelector('[data-count]');
+    if (counter && !counter.dataset.animated) {
+      counter.dataset.animated = '1';
+      animateCounter(counter);
+    }
+    revealObserver.unobserve(el);
   });
 }, { threshold: 0.12 });
 
-document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+/* ── Minimalist Floating Points Canvas ── */
+(() => {
+  const canvas = document.getElementById('floating-points');
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  let width = 0, height = 0, dpr = 1;
+  let points = [];
+  const mouse = { x: -9999, y: -9999, active: false };
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const targetCount = Math.max(18, Math.min(42, Math.floor((width * height) / 36000)));
+    if (points.length === 0 || Math.abs(points.length - targetCount) > 6) {
+      points = Array.from({ length: targetCount }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.24,
+        vy: (Math.random() - 0.5) * 0.24,
+        r: 1.1 + Math.random() * 1.15,
+        accent: Math.random() < 0.35
+      }));
+    }
+  }
+
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('pointermove', (e) => {
+    mouse.x = e.clientX;
+    mouse.y = e.clientY;
+    mouse.active = true;
+  }, { passive: true });
+  window.addEventListener('pointerleave', () => { mouse.active = false; });
+
+  function draw() {
+    ctx.clearRect(0, 0, width, height);
+    const isDark = htmlEl.getAttribute('data-theme') === 'dark';
+    const neutralRGB = isDark ? '170, 170, 178' : '110, 110, 115';
+    const accentRGB = isDark ? '41, 151, 255' : '0, 113, 227';
+
+    for (let i = 0; i < points.length; i++) {
+      const p = points[i];
+      if (!prefersReducedMotion) {
+        p.x += p.vx;
+        p.y += p.vy;
+
+        if (p.x < -10) p.x = width + 10;
+        if (p.x > width + 10) p.x = -10;
+        if (p.y < -10) p.y = height + 10;
+        if (p.y > height + 10) p.y = -10;
+
+        if (mouse.active) {
+          const dx = p.x - mouse.x;
+          const dy = p.y - mouse.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0 && dist < 110) {
+            const push = (1 - dist / 110) * 0.14;
+            p.x += (dx / dist) * push;
+            p.y += (dy / dist) * push;
+          }
+        }
+      }
+
+      // Draw whisper-thin links only near cursor so background stays uncluttered
+      if (mouse.active) {
+        const dMouse = Math.hypot(p.x - mouse.x, p.y - mouse.y);
+        if (dMouse < 165) {
+          for (let j = i + 1; j < points.length; j++) {
+            const q = points[j];
+            const dPair = Math.hypot(p.x - q.x, p.y - q.y);
+            if (dPair < 125) {
+              const alpha = (1 - dPair / 125) * (1 - dMouse / 165) * (isDark ? 0.14 : 0.11);
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = `rgba(${accentRGB}, ${alpha.toFixed(3)})`;
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+          }
+        }
+      }
+
+      const alpha = p.accent ? (isDark ? 0.28 : 0.24) : (isDark ? 0.18 : 0.16);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.accent ? accentRGB : neutralRGB}, ${alpha})`;
+      ctx.fill();
+    }
+
+    if (!prefersReducedMotion) requestAnimationFrame(draw);
+  }
+
+  resize();
+  draw();
+})();
 
 // Init
 (() => {
@@ -1128,6 +1691,7 @@ document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
     htmlEl.setAttribute('data-theme', 'dark');
     themeIcon.innerHTML = ICON_MOON;
   }
+  onScroll();
 })();
 </script>
 </body>
